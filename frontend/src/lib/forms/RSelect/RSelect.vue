@@ -41,6 +41,7 @@ import { usePopoverDismiss } from "@/composables/usePopoverDismiss";
 import { useChromeLabels } from "@/lib/a11y/chromeLabels";
 import { TONE_MAP } from "@/lib/style/tokenMaps";
 import { focusFromInput, shouldAutofocusSearch } from "@/utils/autofocus";
+import { matchesSearchText } from "@/utils/persianSearch";
 import RDivider from "../../primitives/RDivider/RDivider.vue";
 import RIcon from "../../primitives/RIcon/RIcon.vue";
 import RProgressCircular from "../../primitives/RProgressCircular/RProgressCircular.vue";
@@ -309,7 +310,7 @@ const filteredItems = computed<NormalisedItem[]>(() => {
   if (!q) return normalisedItems.value;
   const index = itemSearchIndex.value;
   return normalisedItems.value.filter((_, i) =>
-    index[i]!.some((term) => term.includes(q)),
+    index[i]!.some((term) => matchesSearchText(term, q)),
   );
 });
 
