@@ -231,6 +231,50 @@ describe("RDateField", () => {
   });
 });
 
+describe("RDateField Persian calendar", () => {
+  function enablePersian() {
+    const root = document.documentElement;
+    const previousLang = root.lang;
+    const previousDir = root.dir;
+    root.lang = "fa-IR";
+    root.dir = "rtl";
+    onTestFinished(() => {
+      root.lang = previousLang;
+      root.dir = previousDir;
+    });
+  }
+
+  it("shows Nowruz in a Saturday-first Persian month and emits UTC", async () => {
+    enablePersian();
+    const wrapper = await openPicker({ modelValue: Date.UTC(2024, 2, 20) });
+    expect(wrapper.get("input").element.value).toContain("۱۴۰۳");
+    expect(document.querySelector(".r-date-cal__title")?.textContent).toContain(
+      "فروردین",
+    );
+    expect(dayCell(20)?.textContent?.trim()).toBe("۱");
+    expect(dayCell(20)?.classList).toContain("r-date-cal__day--selected");
+    expect(document.querySelector(".r-date-cal__day")?.getAttribute("data-day-key"))
+      .toBe("2024-2-16");
+    dayCell(21)?.click();
+    await nextTick();
+    const picked = wrapper.emitted("update:modelValue")?.[0]?.[0] as Date;
+    expect(picked.getTime()).toBe(Date.UTC(2024, 2, 21));
+  });
+
+  it("navigates Persian months and reverses horizontal arrow keys", async () => {
+    enablePersian();
+    await openPicker({ modelValue: Date.UTC(2024, 2, 20) });
+    const panel = document.querySelector(".r-date-cal")!;
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    await nextTick();
+    expect(focusedKey()).toBe("2024-2-21");
+    panel.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown", bubbles: true }));
+    await nextTick();
+    expect(focusedKey()).toBe("2024-3-21");
+    expect(document.querySelector(".r-date-cal__title")?.textContent).toContain("اردیبهشت");
+  });
+});
+
 describe("RDateField inside an overlay", () => {
   const dialog: EscapableEntry = { close: vi.fn(), persistent: false };
 
