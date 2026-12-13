@@ -647,3 +647,23 @@ html.r-results-vt--rows::view-transition-new(*):only-child {
     background-color: var(--r-color-cover-placeholder);
   }
 }
+
+/* Persian uses a script-aware system fallback without external font requests. */
+html.r-app[lang="fa-IR"] {
+  --r-font-family-sans:
+    "Twemoji Country Flags", "Vazirmatn", "Noto Sans Arabic", Tahoma,
+    "Segoe UI", system-ui, Roboto, sans-serif;
+  --r-font-family-display: var(--r-font-family-sans);
+  --r-line-height-normal: 1.65;
+  --r-line-height-relaxed: 1.85;
+}
+
+html.r-app[lang="fa-IR"] :where(.r-eyebrow, .r-section-head) {
+  letter-spacing: normal;
+}
+
+/* Protocol identifiers must not inherit the interface's reading direction. */
+html.r-app[dir="rtl"] :where(input[type="email"], input[type="url"]) {
+  direction: ltr;
+  text-align: start;
+}
