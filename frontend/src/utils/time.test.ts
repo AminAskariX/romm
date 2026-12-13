@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   anniversaryQuery,
+  dateFormattingLocale,
   formatPlaytime,
   formatPlaytimeBound,
   formatReleaseDate,
@@ -33,6 +34,23 @@ describe("formatTrackTime", () => {
 });
 
 describe("formatReleaseDate", () => {
+  it("uses the Persian calendar and Persian digits without changing the UTC day", () => {
+    const timestamp = Date.UTC(2024, 2, 20);
+    const formatted = formatReleaseDate(timestamp, "fa_IR");
+    expect(formatted).toBe(
+      new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-arabext", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(timestamp),
+    );
+    expect(formatted).toContain("۱۴۰۳");
+    expect(formatted).toContain("فروردین");
+    expect(releaseYear(timestamp)).toBe(2024);
+    expect(dateFormattingLocale("en_US")).toBe("en-US");
+  });
+
   it("renders the stored UTC day, not the local one", () => {
     expect(formatReleaseDate(Date.UTC(2024, 2, 15), "en-US")).toBe(
       "Mar 15, 2024",
@@ -73,6 +91,13 @@ describe("releaseYear", () => {
 const HOUR = 3600;
 
 describe("formatPlaytime", () => {
+  it("localizes Persian hours, minutes and filter bounds", () => {
+    expect(formatPlaytime(45 * 60, "fa_IR")).toBe("۴۵ دقیقه");
+    expect(formatPlaytime(12.5 * HOUR, "fa-IR")).toBe("۱۲٫۵ ساعت");
+    expect(formatPlaytimeBound(5.25 * HOUR, "fa_IR")).toBe("۵٫۲۵ ساعت");
+    expect(formatPlaytimeBound(0, "fa_IR")).toBe("۰ ساعت");
+  });
+
   it("rounds a crowd-sourced estimate to the nearest half hour", () => {
     expect(formatPlaytime(12.4 * HOUR, "en-US")).toBe("12.5h");
     expect(formatPlaytime(40 * HOUR, "en-US")).toBe("40h");
