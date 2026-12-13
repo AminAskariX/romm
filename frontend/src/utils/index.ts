@@ -1,9 +1,11 @@
 import cronstrue from "cronstrue";
 import { formatDistanceToNow } from "date-fns";
+import { faIR } from "date-fns/locale";
 import type { RomFileSchema, RomUserStatus } from "@/__generated__";
 import type { Config } from "@/stores/config";
 import type { Heartbeat } from "@/stores/heartbeat";
 import type { DetailedRom, SimpleRom } from "@/stores/roms";
+import { dateFormattingLocale, isPersianLocale } from "@/utils/time";
 
 export {
   getDownloadFileName,
@@ -143,7 +145,7 @@ export function formatTimestamp(
   if (!timestamp) return "-";
 
   const date = new Date(timestamp);
-  return date.toLocaleString(toBrowserLocale(locale));
+  return date.toLocaleString(dateFormattingLocale(locale));
 }
 
 /**
@@ -151,8 +153,11 @@ export function formatTimestamp(
  * @param date The date to format.
  * @returns The relative time string.
  */
-export function formatRelativeDate(date: string | Date) {
-  return formatDistanceToNow(new Date(date), { addSuffix: true });
+export function formatRelativeDate(date: string | Date, locale?: string) {
+  return formatDistanceToNow(new Date(date), {
+    addSuffix: true,
+    ...(isPersianLocale(locale) ? { locale: faIR } : {}),
+  });
 }
 
 /**
@@ -297,6 +302,14 @@ export function languageToEmoji(language: string) {
     case "et":
     case "estonian":
       return "🇪🇪";
+    case "fa":
+    case "fas":
+    case "per":
+    case "fa-ir":
+    case "fa_ir":
+    case "persian":
+    case "farsi":
+      return "🇮🇷";
     case "fi":
     case "finnish":
       return "🇫🇮";
