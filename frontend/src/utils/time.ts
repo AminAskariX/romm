@@ -9,6 +9,24 @@ export function formatTrackTime(s: number | undefined | null): string {
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
 }
 
+/** Keep the app's underscore-based locale identifiers out of Intl. */
+export function isPersianLocale(locale?: string): boolean {
+  return locale?.replaceAll("_", "-").split("-")[0].toLowerCase() === "fa";
+}
+
+/** Persian dates are display-only; stored timestamps remain Gregorian/UTC. */
+export function dateFormattingLocale(locale: string): string {
+  return isPersianLocale(locale)
+    ? "fa-IR-u-ca-persian-nu-arabext"
+    : locale.replaceAll("_", "-");
+}
+
+function numberFormattingLocale(locale?: string): string | undefined {
+  return isPersianLocale(locale)
+    ? "fa-IR-u-nu-arabext"
+    : locale?.replaceAll("_", "-");
+}
+
 // Release dates are stored as UTC-midnight timestamps, so they are read back
 // in UTC: local formatting shows the previous day west of Greenwich.
 
@@ -27,7 +45,7 @@ export function formatReleaseDate(
   locale: string,
 ): string | null {
   return (
-    toReleaseDate(timestamp)?.toLocaleDateString(locale, {
+    toReleaseDate(timestamp)?.toLocaleDateString(dateFormattingLocale(locale), {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -64,7 +82,9 @@ function hourFormatter(
   const key = `${locale ?? ""}:${maximumFractionDigits}`;
   let formatter = hourFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, { maximumFractionDigits });
+    formatter = new Intl.NumberFormat(numberFormattingLocale(locale), {
+      maximumFractionDigits,
+    });
     hourFormatters.set(key, formatter);
   }
   return formatter;
@@ -80,15 +100,22 @@ export function formatPlaytime(
   if (!seconds || seconds <= 0) return null;
   const hours = seconds / SECONDS_PER_HOUR;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return minutes > 0 ? `${minutes}m` : null;
-  return `${hourFormatter(locale, 1).format(Math.round(hours * 2) / 2)}h`;
+  if (minutes < 60) {
+    if (minutes <= 0) return null;
+    return isPersianLocale(locale)
+      ? `${hourFormatter(locale, 0).format(minutes)} دقیقه`
+      : `${minutes}m`;
+  }
+  const value = hourFormatter(locale, 1).format(Math.round(hours * 2) / 2);
+  return isPersianLocale(locale) ? `${value} ساعت` : `${value}h`;
 }
 
 /** A stored length-filter bound as the hours it was saved with ("5.25h").
  * Reports a criterion rather than an estimate, so unlike `formatPlaytime` it
  * neither snaps to the half hour nor drops a zero (still an active filter). */
 export function formatPlaytimeBound(seconds: number, locale?: string): string {
-  return `${hourFormatter(locale, 2).format(seconds / SECONDS_PER_HOUR)}h`;
+  const value = hourFormatter(locale, 2).format(seconds / SECONDS_PER_HOUR);
+  return isPersianLocale(locale) ? `${value} ساعت` : `${value}h`;
 }
 
 /** A length-filter bound entered in hours, as the seconds the API takes. */
