@@ -676,7 +676,7 @@ function onAppendInnerClick(evt: MouseEvent) {
   font-family: inherit;
   /* `field-sizing: content` would let single-line shrink to content,
      but breaks placeholder visibility: stick with width: 100%. */
-  text-align: left;
+  text-align: start;
   /* Wrapper-level opacity transition so flipping `:disabled` eases
      instead of snapping. */
   transition: opacity var(--r-motion-med) var(--r-motion-ease-out);
@@ -911,6 +911,8 @@ function onAppendInnerClick(evt: MouseEvent) {
    font-size to the input/textarea only. Labels keep their regular
    family so the chrome still reads as a normal form field. */
 .r-text-field--mono .r-text-field__input {
+  direction: ltr;
+  text-align: start;
   font-family: var(--r-font-family-mono);
   font-size: 12px;
 }
@@ -1089,7 +1091,7 @@ function onAppendInnerClick(evt: MouseEvent) {
   align-items: center;
   padding: 0 10px;
   background: var(--r-color-bg-elevated);
-  border-right: 1px solid var(--r-color-border);
+  border-inline-end: 1px solid var(--r-color-border);
   font-size: 11px;
   font-weight: var(--r-font-weight-bold);
   letter-spacing: 0.08em;
@@ -1100,15 +1102,15 @@ function onAppendInnerClick(evt: MouseEvent) {
   text-overflow: ellipsis;
   transition:
     background var(--r-motion-fast) var(--r-motion-ease-out),
-    border-right-color var(--r-motion-fast) var(--r-motion-ease-out),
+    border-inline-end-color var(--r-motion-fast) var(--r-motion-ease-out),
     color var(--r-motion-fast) var(--r-motion-ease-out);
 }
 .r-text-field--inline.r-text-field--focused:not(.r-text-field--readonly)
   .r-text-field__label--inline {
-  border-right-color: var(--r-tf-color);
+  border-inline-end-color: var(--r-tf-color);
 }
 .r-text-field--inline.r-text-field--error .r-text-field__label--inline {
-  border-right-color: var(--r-color-danger);
+  border-inline-end-color: var(--r-color-danger);
 }
 .r-text-field--inline .r-text-field__input {
   padding-inline-start: 10px;
