@@ -21,8 +21,7 @@ are unchanged. Playtime labels are localized; player timecodes remain digital.
 
 Local platform, collection, select and combobox searches accept common
 Arabic/Persian letter variants, Persian/Arabic digits, and Persian word
-separators. The stored names are unchanged. Server-side ROM search still uses
-the existing database search implementation.
+separators. The stored names are unchanged. Server-side ROM search expands Persian/Arabic spelling and digit variants through the existing query implementation. It does not normalize stored titles or indexes; arbitrary mixed spellings and separators are not guaranteed. Database integration and query-performance testing remain pending.
 
 ### Development and verification
 
@@ -58,9 +57,7 @@ development build on existing data.
 - Exercise local search with both Persian and Arabic spelling and digits.
 - Review untranslated runtime messages and check every namespace after upstream updates.
 
-Full browser, build and integration validation is pending. A bundled Persian
-font, a Jalali date picker and normalized server-side ROM search are not yet
-implemented. The existing font fallback uses installed system fonts.
+Full browser, build and integration validation is pending. The date picker now supports Jalali month navigation and Saturday-first weeks. A bundled Persian font and complete server-side normalization remain pending. The existing font fallback uses installed system fonts.
 
 ## راهنمای فارسی
 
@@ -79,8 +76,7 @@ implemented. The existing font fallback uses installed system fonts.
 مدت زمان بازی نیز با اعداد و واحدهای فارسی نمایش داده می‌شود.
 
 جست‌وجوی محلی پلتفرم‌ها، مجموعه‌ها و گزینه‌های فرم از تفاوت ی و ي، ک و ك،
-اعداد فارسی و عربی و نیم‌فاصله پشتیبانی می‌کند. جست‌وجوی سراسری ROM در سرور
-هنوز از سازوکار فعلی پایگاه داده استفاده می‌کند.
+اعداد فارسی و عربی و نیم‌فاصله پشتیبانی می‌کند. جست‌وجوی سراسری ROM در سرور نیز گونه‌های رایج حروف و اعداد فارسی و عربی را از مسیر فعلی پایگاه داده بررسی می‌کند. آزمون کارایی و پوشش کامل ترکیب‌های نویسه‌ها هنوز باقی مانده است.
 
 ### نصب و آزمایش
 
@@ -92,8 +88,7 @@ implemented. The existing font fallback uses installed system fonts.
 ### وضعیت توسعه
 
 ترجمه‌ها از نظر تطابق کلیدها و متغیرها بررسی شده‌اند. آزمون مستقل موتور
-جست‌وجوی فارسی موفق بوده است. آزمون کامل مرورگر، ساخت نهایی، تقویم انتخاب
-تاریخ شمسی، فونت داخلی و جست‌وجوی فارسی سمت سرور هنوز باقی مانده‌اند.
+جست‌وجوی فارسی موفق بوده است. آزمون کامل مرورگر، ساخت نهایی، آزمون انتخابگر تاریخ شمسی، فونت داخلی و تکمیل جست‌وجوی فارسی سمت سرور هنوز باقی مانده‌اند.
 
 برای گزارش مشکلات، نام صفحه، زبان انتخابی، مرورگر، اندازه نمایشگر و مراحل
 بازتولید خطا را ذکر کنید. در گزارش‌ها توکن، رمز عبور یا اطلاعات خصوصی قرار
