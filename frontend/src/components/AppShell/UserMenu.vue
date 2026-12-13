@@ -372,7 +372,8 @@ async function onLogout() {
   background: var(--r-color-surface) !important;
   border: 1px solid var(--r-color-border-strong) !important;
   border-radius: var(--r-radius-pill) !important;
-  padding: 3px 12px 3px 3px !important;
+  padding-block: 3px !important;
+  padding-inline: 3px 12px !important;
   color: var(--r-color-fg) !important;
   height: var(--r-nav-pill-h) !important;
   min-width: 0 !important;
