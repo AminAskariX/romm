@@ -1,5 +1,6 @@
 import { prettifyPlatformCategory } from "@/components/Platforms/platformListColumns";
 import type { Platform } from "@/stores/platforms";
+import { matchesSearchText } from "@/utils/persianSearch";
 
 /** Every string a platform search matches. Category adds both the stored
  *  value ("portable_console") and the label the UI shows ("Portable console"). */
@@ -16,6 +17,6 @@ export function platformSearchTerms(p: Platform): string[] {
 /** Whether any search term contains `query`, which the caller has lowercased. */
 export function platformMatchesSearch(p: Platform, query: string): boolean {
   return platformSearchTerms(p).some((term) =>
-    term.toLowerCase().includes(query),
+    matchesSearchText(term, query),
   );
 }
