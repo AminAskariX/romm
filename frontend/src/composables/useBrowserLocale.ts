@@ -34,6 +34,9 @@ export function useBrowserLocale() {
       // Switching before the messages land would flash the fallback language.
       await loadLocale(lang.value);
       if (language.value !== lang) return;
+      const root = document.documentElement;
+      root.lang = lang.value.replaceAll("_", "-");
+      root.dir = lang.value === "fa_IR" ? "rtl" : "ltr";
       i18n.global.locale.value = lang.value;
       languageStore.setLanguage(lang);
     },
