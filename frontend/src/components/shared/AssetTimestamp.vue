@@ -20,7 +20,7 @@ const { locale } = useI18n();
     v-bind="$attrs"
   >
     <span class="r-asset-timestamp__relative">
-      {{ formatRelativeDate(date) }}
+      {{ formatRelativeDate(date, locale) }}
     </span>
     <span class="r-asset-timestamp__exact">
       {{ formatTimestamp(date, locale) }}
