@@ -66,6 +66,8 @@ async function copy() {
   max-width: 100%;
 }
 .r-location-chip :deep(.r-tag__text) {
+  direction: ltr;
+  unicode-bidi: isolate;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
