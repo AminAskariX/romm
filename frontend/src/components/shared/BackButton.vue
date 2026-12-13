@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<Props>(), {
   to: undefined,
 });
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const effectiveLabel = computed(() => props.label || t("common.back"));
 
 defineEmits<{
@@ -37,7 +37,10 @@ const tag = computed(() => (props.to ? "router-link" : "button"));
     class="back-btn"
     @click="(e: MouseEvent) => $emit('click', e)"
   >
-    <RIcon icon="mdi-chevron-left" size="16" />
+    <RIcon
+      :icon="locale === 'fa_IR' ? 'mdi-chevron-right' : 'mdi-chevron-left'"
+      size="16"
+    />
     <span>{{ effectiveLabel }}</span>
   </component>
 </template>
@@ -51,7 +54,8 @@ const tag = computed(() => (props.to ? "router-link" : "button"));
   background: var(--r-color-surface);
   border: 1px solid var(--r-color-border-strong);
   border-radius: var(--r-radius-pill);
-  padding: 5px 14px 5px 10px;
+  padding-block: 5px;
+  padding-inline: 10px 14px;
   cursor: pointer;
   font-size: 12px;
   font-weight: var(--r-font-weight-medium);
