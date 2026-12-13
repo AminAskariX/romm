@@ -22,6 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 frontend/src/locales/check_i18n_locales.py
+      - run: python3 frontend/src/locales/check_i18n_sorted.py
       - run: python3 -B -m unittest discover -s frontend/src/locales -p 'test_*.py'
 
   frontend:
@@ -33,15 +34,42 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-frontend
+        id: setup
       - name: Install browser
+        id: browser
         run: npx playwright install --only-shell chromium
         working-directory: frontend
       - name: Type checking
         run: npm run typecheck
         working-directory: frontend
       - name: Build
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run build
         working-directory: frontend
       - name: Frontend regression tests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.browser.outcome == 'success' }}
         run: npm run test
         working-directory: frontend
+
+  backend-search:
+    if: github.repository == 'AminAskariX/romm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test standalone Persian search helpers
+        env:
+          PYTHONPATH: backend
+        run: |
+          python3 - <<'PY'
+          import runpy
+          tests = runpy.run_path("backend/tests/utils/test_persian_search.py")
+          cases = [(name, test) for name, test in tests.items() if name.startswith("test_") and callable(test)]
+          assert cases, "No test cases discovered"
+          for name, test in cases:
+              test()
+              print(f"PASS {name}")
+          print(f"{len(cases)} standalone tests passed")
+          PY
