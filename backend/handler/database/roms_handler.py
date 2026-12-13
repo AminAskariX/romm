@@ -127,6 +127,7 @@ from utils.fulltext import (
     split_fulltext_words,
 )
 from utils.media_types import ALLOWED_IMAGE_EXTENSIONS, ALLOWED_VIDEO_EXTENSIONS
+from utils.persian_search import persian_search_variants
 from utils.platform_slugs import UniversalPlatformSlug as UPS
 from utils.release_types import RELEASE_TYPE_SOURCE_COLUMNS, compute_release_types
 from utils.sql_dialect import (
@@ -1546,7 +1547,14 @@ class DBRomsHandler(DBBaseHandler):
         if not terms:
             return query
 
-        name_conditions = self._build_name_conditions(terms)
+        # Expand only non-Latin search spellings; hash matching still uses the
+        # original terms and the ordinary index-backed search path is unchanged.
+        name_terms = list(
+            dict.fromkeys(
+                variant for term in terms for variant in persian_search_variants(term)
+            )
+        )
+        name_conditions = self._build_name_conditions(name_terms)
         hash_selects = self._build_hash_selects(terms)
         if not hash_selects:
             return query.filter(or_(*name_conditions))
