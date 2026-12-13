@@ -34,6 +34,7 @@ import { useGridNav } from "@/composables/useGridNav";
 import { useLoadingPhase } from "@/composables/useLoadingPhase";
 import { useRouteQueryParam } from "@/composables/useRouteQueryParam";
 import { useTileSearchUrl } from "@/composables/useTileSearchUrl";
+import { matchesSearchText } from "@/utils/persianSearch";
 import { useUISettings } from "@/composables/useUISettings";
 import { useWebpSupport } from "@/composables/useWebpSupport";
 import { REmptyState, RLetterHeading, RSkeletonBlock, RIcon } from "@/lib";
@@ -267,7 +268,7 @@ const filtered = computed<CollectionTileEntry[]>(() => {
   const term = searchTerm.value.trim().toLowerCase();
   let out = !term
     ? tiles.value
-    : tiles.value.filter((c) => c.name.toLowerCase().includes(term));
+    : tiles.value.filter((c) => matchesSearchText(c.name, term));
   if (kindFilter.value !== "all") {
     out = out.filter((c) => c.kind === kindFilter.value);
   }
