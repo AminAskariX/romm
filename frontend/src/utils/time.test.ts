@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   anniversaryQuery,
   dateFormattingLocale,
+  isPersianLocale,
   formatPlaytime,
   formatPlaytimeBound,
   formatReleaseDate,
@@ -30,6 +31,16 @@ describe("formatTrackTime", () => {
 
   it("truncates fractional seconds", () => {
     expect(formatTrackTime(61.9)).toBe("1:01");
+  });
+});
+
+describe("isPersianLocale", () => {
+  it.each(["fa", "fa_IR", "fa-IR", "FA-ir"])("recognizes %s", (locale) => {
+    expect(isPersianLocale(locale)).toBe(true);
+  });
+
+  it.each([undefined, "", "en_US", "fake", "ar"])("rejects %s", (locale) => {
+    expect(isPersianLocale(locale)).toBe(false);
   });
 });
 
