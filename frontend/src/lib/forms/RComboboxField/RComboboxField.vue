@@ -28,6 +28,7 @@ import {
 } from "@floating-ui/vue";
 import type { Placement } from "@floating-ui/vue";
 import { computed, nextTick, ref, useAttrs, useId, useSlots, watch } from "vue";
+import { matchesSearchText } from "@/utils/persianSearch";
 import { usePopoverDismiss } from "@/composables/usePopoverDismiss";
 import { useChromeLabels } from "@/lib/a11y/chromeLabels";
 import RIcon from "@/lib/primitives/RIcon/RIcon.vue";
@@ -126,7 +127,7 @@ const suggestions = computed(() => {
   return props.items.filter(
     (item) =>
       !taken.has(item.toLowerCase()) &&
-      (q === "" || item.toLowerCase().includes(q)),
+      (q === "" || matchesSearchText(item, q)),
   );
 });
 
