@@ -143,6 +143,11 @@ async function copy() {
   border-radius: var(--r-radius-chip);
   transition: transform var(--r-motion-fast) var(--r-motion-ease-out);
 }
+/* Hashes retain their canonical reading order inside RTL interfaces. */
+.r-hash-chip :deep(.r-tag__text) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
 .r-hash-chip:hover :deep(.r-tag) {
   border-color: var(--r-color-fg-muted);
   background: var(--r-color-surface-hover);
