@@ -11,7 +11,7 @@ export function formatTrackTime(s: number | undefined | null): string {
 
 /** Keep the app's underscore-based locale identifiers out of Intl. */
 export function isPersianLocale(locale?: string): boolean {
-  return locale?.replaceAll("_", "-").split("-")[0].toLowerCase() === "fa";
+  return /^fa(?:[-_]|$)/i.test(locale ?? "");
 }
 
 /** Persian dates are display-only; stored timestamps remain Gregorian/UTC. */
