@@ -32,6 +32,8 @@ beforeEach(() => {
 
 afterEach(() => {
   scope.stop();
+  document.documentElement.removeAttribute("dir");
+  document.documentElement.lang = "en";
 });
 
 describe("useBrowserLocale", () => {
@@ -39,6 +41,19 @@ describe("useBrowserLocale", () => {
     browserLanguages = ["fr-CA", "en-US"];
     start();
     await vi.waitFor(() => expect(locale.value).toBe("fr_FR"));
+  });
+
+  it("applies Persian direction and restores LTR when switching away", async () => {
+    browserLanguages = ["fa-IR"];
+    start();
+    await vi.waitFor(() => expect(locale.value).toBe("fa_IR"));
+    expect(document.documentElement.lang).toBe("fa-IR");
+    expect(document.documentElement.dir).toBe("rtl");
+
+    setBrowserLanguages(["en-US"]);
+    await vi.waitFor(() => expect(locale.value).toBe("en_US"));
+    expect(document.documentElement.lang).toBe("en-US");
+    expect(document.documentElement.dir).toBe("ltr");
   });
 
   it("follows browser language changes live", async () => {
