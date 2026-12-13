@@ -231,6 +231,13 @@ describe("arcade platforms", () => {
 });
 
 describe("languageToEmoji", () => {
+  it.each(["fa", "fas", "per", "fa-IR", "fa_IR", "Persian", "Farsi"])(
+    "recognizes Persian metadata code %s",
+    (language) => {
+      expect(languageToEmoji(language)).toBe("🇮🇷");
+    },
+  );
+
   it("tells Brazilian from European Portuguese", () => {
     expect(languageToEmoji("Brazilian Portuguese")).toBe("🇧🇷");
     expect(languageToEmoji("pt-BR")).toBe("🇧🇷");
