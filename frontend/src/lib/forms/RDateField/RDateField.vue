@@ -23,10 +23,13 @@ import {
   shift,
   useFloating,
 } from "@floating-ui/vue";
+import { useMutationObserver } from "@vueuse/core";
 import { computed, nextTick, ref, useId, watch } from "vue";
 import { usePopoverDismiss } from "@/composables/usePopoverDismiss";
 import { useChromeLabels } from "@/lib/a11y/chromeLabels";
 import { focusFromInput } from "@/utils/autofocus";
+import { calendarDay, calendarMonthStart, shiftCalendarMonth } from "@/utils/calendar";
+import { isPersianLocale } from "@/utils/time";
 import RButton from "../../primitives/RButton/RButton.vue";
 import RIcon from "../../primitives/RIcon/RIcon.vue";
 import RTextField from "../RTextField/RTextField.vue";
@@ -71,7 +74,6 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: null,
-  firstDayOfWeek: 1,
   min: null,
   max: null,
   hideFooter: false,
@@ -89,6 +91,24 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const labels = useChromeLabels();
+const documentLanguage = ref(document.documentElement.lang);
+useMutationObserver(document.documentElement, () => {
+  documentLanguage.value = document.documentElement.lang;
+}, { attributes: true, attributeFilter: ["lang"] });
+const persian = computed(() => isPersianLocale(documentLanguage.value));
+const calendarLocale = computed(() =>
+  persian.value ? "fa-IR-u-ca-persian-nu-arabext" : undefined,
+);
+const calendarOptions = computed(() => ({
+  calendar: persian.value ? "persian" : "gregory",
+  timeZone: "UTC",
+}));
+const weekStart = computed(() => props.firstDayOfWeek ?? (persian.value ? 6 : 1));
+const dayNumber = computed(() =>
+  new Intl.NumberFormat(persian.value ? "fa-IR-u-nu-arabext" : "en-US", {
+    useGrouping: false,
+  }),
+);
 
 const todayText = computed(() => props.todayLabel ?? labels.today);
 const clearText = computed(() => props.clearLabel ?? labels.clear);
@@ -122,9 +142,9 @@ const displayValue = computed(() => {
   if (!selectedDate.value) return "";
   // timeZone last: the value is a UTC calendar date, so a caller-supplied
   // zone would only desync the label from the grid.
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(calendarLocale.value, {
     ...props.displayFormat,
-    timeZone: "UTC",
+    ...calendarOptions.value,
   }).format(selectedDate.value);
 });
 
@@ -165,7 +185,7 @@ function toggle() {
 // `focusedDay` tracks the keyboard cursor: separate from selection so
 // users can navigate without committing.
 function startOfMonth(d: Date): Date {
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
+  return calendarMonthStart(d, persian.value);
 }
 function sameDay(a: Date | null, b: Date | null): boolean {
   if (!a || !b) return false;
@@ -183,6 +203,9 @@ function todayUtc(): Date {
 
 const viewMonth = ref<Date>(startOfMonth(selectedDate.value ?? todayUtc()));
 const focusedDay = ref<Date>(selectedDate.value ?? todayUtc());
+watch(persian, () => {
+  viewMonth.value = startOfMonth(focusedDay.value);
+});
 
 // Whenever the popup opens, snap the view + cursor back to the current
 // selection (or today) so the user never lands on a stale month.
@@ -233,7 +256,7 @@ function endOfDay(d: Date): Date {
 
 const grid = computed<GridCell[]>(() => {
   const first = startOfMonth(viewMonth.value);
-  const startOffset = (first.getUTCDay() - props.firstDayOfWeek + 7) % 7;
+  const startOffset = (first.getUTCDay() - weekStart.value + 7) % 7;
   const gridStart = new Date(first);
   gridStart.setUTCDate(first.getUTCDate() - startOffset);
 
@@ -243,7 +266,7 @@ const grid = computed<GridCell[]>(() => {
     d.setUTCDate(gridStart.getUTCDate() + i);
     cells.push({
       date: d,
-      inMonth: d.getUTCMonth() === viewMonth.value.getUTCMonth(),
+      inMonth: sameDay(startOfMonth(d), first),
       isToday: sameDay(d, today.value),
       isSelected: sameDay(d, selectedDate.value),
       isDisabled: isDisabledDate(d),
@@ -255,47 +278,36 @@ const grid = computed<GridCell[]>(() => {
 });
 
 // ── Locale-aware labels ────────────────────────────────────────
-const monthYearFormat = new Intl.DateTimeFormat(undefined, {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const monthLabel = computed(() => monthYearFormat.format(viewMonth.value));
+const monthLabel = computed(() =>
+  new Intl.DateTimeFormat(calendarLocale.value, {
+    month: "long",
+    year: "numeric",
+    ...calendarOptions.value,
+  }).format(viewMonth.value),
+);
 
-const weekdayFormat = new Intl.DateTimeFormat(undefined, {
+const weekdayFormat = computed(() => new Intl.DateTimeFormat(calendarLocale.value, {
   weekday: "short",
-  timeZone: "UTC",
-});
+  ...calendarOptions.value,
+}));
 const weekdays = computed(() => {
   // Anchor on a known Sunday (2024-01-07) and step `firstDayOfWeek` ahead.
   const anchor = new Date(Date.UTC(2024, 0, 7));
   const out: string[] = [];
   for (let i = 0; i < 7; i += 1) {
     const d = new Date(anchor);
-    d.setUTCDate(anchor.getUTCDate() + ((i + props.firstDayOfWeek) % 7));
-    out.push(weekdayFormat.format(d));
+    d.setUTCDate(anchor.getUTCDate() + ((i + weekStart.value) % 7));
+    out.push(weekdayFormat.value.format(d));
   }
   return out;
 });
 
 // ── Month / year navigation ────────────────────────────────────
 function shiftMonth(delta: number) {
-  viewMonth.value = new Date(
-    Date.UTC(
-      viewMonth.value.getUTCFullYear(),
-      viewMonth.value.getUTCMonth() + delta,
-      1,
-    ),
-  );
+  viewMonth.value = shiftCalendarMonth(viewMonth.value, delta, persian.value);
 }
 function shiftYear(delta: number) {
-  viewMonth.value = new Date(
-    Date.UTC(
-      viewMonth.value.getUTCFullYear() + delta,
-      viewMonth.value.getUTCMonth(),
-      1,
-    ),
-  );
+  shiftMonth(delta * 12);
 }
 
 // ── Selection ──────────────────────────────────────────────────
@@ -324,11 +336,11 @@ function onPanelKeydown(evt: KeyboardEvent) {
   switch (evt.key) {
     case "ArrowLeft":
       evt.preventDefault();
-      moveFocus(-1);
+      moveFocus(persian.value ? 1 : -1);
       break;
     case "ArrowRight":
       evt.preventDefault();
-      moveFocus(1);
+      moveFocus(persian.value ? -1 : 1);
       break;
     case "ArrowUp":
       evt.preventDefault();
@@ -381,7 +393,7 @@ function moveFocus(deltaDays: number) {
 function moveFocusToWeekEdge(direction: -1 | 1) {
   // -1: Home → start of week. +1: End → end of week.
   const dow = focusedDay.value.getUTCDay();
-  const fdow = props.firstDayOfWeek;
+  const fdow = weekStart.value;
   const offsetFromStart = (dow - fdow + 7) % 7;
   const next = new Date(focusedDay.value);
   if (direction === -1) {
@@ -393,14 +405,7 @@ function moveFocusToWeekEdge(direction: -1 | 1) {
 }
 // Keeps the day of month, capped at the target month's last day.
 function moveFocusByMonths(deltaMonths: number) {
-  const year = focusedDay.value.getUTCFullYear();
-  const month = focusedDay.value.getUTCMonth() + deltaMonths;
-  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  setCursor(
-    new Date(
-      Date.UTC(year, month, Math.min(focusedDay.value.getUTCDate(), lastDay)),
-    ),
-  );
+  setCursor(shiftCalendarMonth(focusedDay.value, deltaMonths, persian.value));
 }
 
 // Disabled days can't take focus, so the cursor stops at min and max.
@@ -411,10 +416,7 @@ function setCursor(next: Date) {
     next = startOfDay(maxDate.value);
   }
   focusedDay.value = next;
-  if (
-    next.getUTCFullYear() !== viewMonth.value.getUTCFullYear() ||
-    next.getUTCMonth() !== viewMonth.value.getUTCMonth()
-  ) {
+  if (!sameDay(startOfMonth(next), viewMonth.value)) {
     viewMonth.value = startOfMonth(next);
   }
   void nextTick(focusDayCell);
@@ -528,7 +530,7 @@ usePopoverDismiss(isOpen, close, {
               :aria-label="labels.previousYear"
               @click="shiftYear(-1)"
             >
-              <RIcon icon="mdi-chevron-double-left" size="x-small" />
+              <RIcon :icon="persian ? 'mdi-chevron-double-right' : 'mdi-chevron-double-left'" size="x-small" />
             </button>
             <button
               type="button"
@@ -536,7 +538,7 @@ usePopoverDismiss(isOpen, close, {
               :aria-label="labels.previousMonth"
               @click="shiftMonth(-1)"
             >
-              <RIcon icon="mdi-chevron-left" size="x-small" />
+              <RIcon :icon="persian ? 'mdi-chevron-right' : 'mdi-chevron-left'" size="x-small" />
             </button>
 
             <div class="r-date-cal__title" aria-live="polite">
@@ -549,7 +551,7 @@ usePopoverDismiss(isOpen, close, {
               :aria-label="labels.nextMonth"
               @click="shiftMonth(1)"
             >
-              <RIcon icon="mdi-chevron-right" size="x-small" />
+              <RIcon :icon="persian ? 'mdi-chevron-left' : 'mdi-chevron-right'" size="x-small" />
             </button>
             <button
               type="button"
@@ -557,7 +559,7 @@ usePopoverDismiss(isOpen, close, {
               :aria-label="labels.nextYear"
               @click="shiftYear(1)"
             >
-              <RIcon icon="mdi-chevron-double-right" size="x-small" />
+              <RIcon :icon="persian ? 'mdi-chevron-double-left' : 'mdi-chevron-double-right'" size="x-small" />
             </button>
           </div>
 
@@ -596,7 +598,7 @@ usePopoverDismiss(isOpen, close, {
               :disabled="cell.isDisabled"
               @click="selectDay(cell.date)"
             >
-              {{ cell.date.getUTCDate() }}
+              {{ dayNumber.format(calendarDay(cell.date, persian)) }}
             </button>
           </div>
 
