@@ -1,0 +1,30 @@
+name: Verify Persian locale candidate
+on:
+  push:
+    branches: [maintenance/persian-locale-verify]
+    paths: ['.github/workflows/persian-locale-verify.yml']
+permissions:
+  contents: read
+jobs:
+  locale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python frontend/src/locales/check_i18n_locales.py
+      - run: python frontend/src/locales/check_i18n_sorted.py
+      - run: python -B -m unittest discover -s frontend/src/locales -p 'test_*.py'
+      - name: Count Persian translations
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          def count(o):
+              return sum(map(count, o.values())) if isinstance(o,dict) else sum(map(count,o)) if isinstance(o,list) else 1
+          p=pathlib.Path('frontend/src/locales/fa_IR')
+          print('Namespaces:',len(list(p.glob('*.json'))))
+          print('Leaf values:',sum(count(json.loads(f.read_text())) for f in p.glob('*.json')))
+          PY
